@@ -9,7 +9,7 @@
 <meta name="theme-color" content="#f2f5ef">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icon-180.png">
-<title>Assiette</title>
+<title>Scan Food</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap">
 <style>
@@ -46,7 +46,7 @@ nav button[aria-selected=true]{color:var(--acc)}
 nav button[aria-selected=true]::before{content:"";position:absolute;top:0;left:28%;right:28%;height:3px;border-radius:0 0 3px 3px;background:var(--acc)}
 @media(min-width:900px){body{padding-left:232px}.top{display:none}
 nav{top:0;right:auto;width:232px;flex-direction:column;justify-content:flex-start;gap:2px;padding:20px 12px;border-top:0;border-right:1px solid var(--line);background:var(--card)}
-nav::before{content:"Assiette";font:800 19px Manrope,sans-serif;padding:2px 12px 18px}
+nav::before{content:"Scan Food";font:800 19px Manrope,sans-serif;padding:2px 12px 18px}
 nav button{flex:none;flex-direction:row;justify-content:flex-start;gap:12px;min-height:44px;padding:0 12px;font-size:14.5px;border-radius:10px}
 nav button[aria-selected=true]{background:var(--acc2)}nav button[aria-selected=true]::before{display:none}
 main{max-width:720px;padding:36px 32px 60px}h1{font-size:28px}}
@@ -93,10 +93,11 @@ summary{font-weight:700;cursor:pointer;min-height:28px}
 .opt span{display:block;padding:8px 13px;border-radius:18px;border:1px solid var(--line);background:var(--card);font-size:14px;font-weight:600;color:var(--ink)}
 .opt input:checked+span{background:var(--acc2);border-color:var(--acc);color:var(--acc)}
 .opt input:focus-visible+span{outline:2px solid var(--acc);outline-offset:2px}
+.step{display:flex;align-items:center;gap:10px}.step b{min-width:22px;text-align:center}.step button{width:42px;padding:0;min-height:38px}
 </style>
 </head>
 <body>
-<header class="top"><div class="logo"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3"/></svg></div><b>Assiette</b><span id="tdate"></span></header>
+<header class="top"><div class="logo"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3"/></svg></div><b>Scan Food</b><span id="tdate"></span></header>
 <main>
 <section id="scan" class="tab on">
   <h1>Scanner mon assiette</h1>
@@ -177,6 +178,7 @@ summary{font-weight:700;cursor:pointer;min-height:28px}
     <label for="key">Clé API Gemini (gratuite, aistudio.google.com)</label>
     <input id="key" type="password" autocomplete="off" placeholder="AIza…">
     <label for="model">Modèle</label><input id="model" placeholder="gemini-flash-latest">
+    <label for="ukey">Clé USDA (facultatif, api.data.gov/signup)</label><input id="ukey" type="password" autocomplete="off" placeholder="DEMO_KEY par défaut">
     <label for="prof">Profil et objectifs (pour les conseils)</label>
     <textarea id="prof" rows="3" placeholder="ex. 30 ans, 78 kg, perte de gras, sport 3×/semaine, végétarien"></textarea>
     <div class="row">
@@ -223,8 +225,8 @@ $$("nav button").forEach(b=>b.onclick=()=>tab(b.dataset.t));
 
 /* Réglages */
 const G=()=>J("goals",{k:2000,p:100,l:70,g:250});
-function loadSet(){$("#key").value=S.get("key");$("#model").value=S.get("model")||"gemini-flash-latest";$("#prof").value=S.get("prof");const g=G();$("#gk").value=g.k;$("#gp").value=g.p;$("#gl").value=g.l;$("#gg").value=g.g}
-$("#save").onclick=()=>{S.set("key",$("#key").value.trim());S.set("model",$("#model").value.trim());S.set("prof",$("#prof").value.trim());S.set("goals",JSON.stringify({k:+$("#gk").value||2000,p:+$("#gp").value||0,l:+$("#gl").value||0,g:+$("#gg").value||0}));$("#save").textContent="Enregistré ✓";setTimeout(()=>$("#save").textContent="Enregistrer",1400)};
+function loadSet(){$("#key").value=S.get("key");$("#ukey").value=S.get("ukey");$("#model").value=S.get("model")||"gemini-flash-latest";$("#prof").value=S.get("prof");const g=G();$("#gk").value=g.k;$("#gp").value=g.p;$("#gl").value=g.l;$("#gg").value=g.g}
+$("#save").onclick=()=>{S.set("key",$("#key").value.trim());S.set("model",$("#model").value.trim());S.set("ukey",$("#ukey").value.trim());S.set("prof",$("#prof").value.trim());S.set("goals",JSON.stringify({k:+$("#gk").value||2000,p:+$("#gp").value||0,l:+$("#gl").value||0,g:+$("#gg").value||0}));$("#save").textContent="Enregistré ✓";setTimeout(()=>$("#save").textContent="Enregistrer",1400)};
 loadSet();if(!S.get("key"))tab("set");
 
 /* Sauvegarde */
@@ -590,6 +592,305 @@ Pop-corn (nature);380;12;4;74;13
 Whey isolate (poudre);370;88;1;3;0
 Protéine végétale (poudre);380;75;7;8;4
 Caséine (poudre);370;80;2;5;0
+Navarin d'agneau;110;10;6;4;1
+Daube provençale;140;15;8;3;0.5
+Coq au vin;150;15;9;2;0.3
+Bœuf carottes;110;11;5;5;1.2
+Petit salé aux lentilles;150;10;8;10;4
+Potée auvergnate;100;6;5;7;2
+Aligot;190;8;12;12;1
+Truffade;180;7;11;13;1
+Brandade de morue;140;8;8;9;1
+Bouillabaisse;70;8;3;3;0.5
+Moules marinières (avec sauce);90;10;4;3;0
+Soupe de poisson;50;4;2;4;0.5
+Tarte tatin;270;2;12;40;1.5
+Île flottante;130;4;4;19;0
+Profiteroles;300;5;18;30;1
+Paris-Brest;350;6;22;33;1.5
+Mille-feuille;330;4;20;34;1
+Religieuse;280;5;15;31;1
+Chou à la crème;250;5;15;24;1
+Tarte aux fraises;250;3;12;32;1.5
+Tarte au chocolat;400;6;27;35;3
+Chouquettes;400;7;22;43;1.5
+Palmier;500;6;28;55;2
+Chausson aux pommes;330;4;17;40;1.5
+Pain aux raisins;350;6;14;50;2
+Kouign-amann;430;5;24;48;1.5
+Canelé;260;4;7;45;1
+Financier;450;7;27;46;1.5
+Cake salé jambon-olives;270;9;18;18;1.5
+Cake aux fruits;350;5;15;48;2
+Gâteau basque;390;5;19;50;1
+Flan pâtissier;230;5;11;28;0.5
+Quatre-quarts;420;5;22;50;1
+Pain perdu;230;7;10;27;1
+Beignet;380;6;19;47;1.5
+Churros;400;5;22;46;2
+Gaufre de Liège;400;7;20;47;1
+Barbe à papa;380;0;0;98;0
+Jambon persillé;120;16;6;1;0
+Andouillette;260;20;19;1;0
+Pâté en croûte;300;12;21;16;1
+Saucisse sèche;420;24;35;2;0
+Coppa;350;27;27;1;0
+Pancetta;400;18;37;0.5;0
+Bresaola;150;32;2;0;0
+Jamón ibérico;375;31;28;0;0
+Penne arrabbiata;150;5;4;24;2
+Gnocchis gorgonzola;190;6;11;17;1
+Calzone;240;11;9;29;2
+Focaccia;270;7;9;40;2
+Arancini;250;8;12;27;1.5
+Risotto aux champignons;150;4;6;21;0.8
+Osso buco;130;14;6;3;1
+Saltimbocca;190;22;11;1;0
+Parmigiana d'aubergines;130;7;9;5;2
+Minestrone;45;2;1;7;2
+Bruschetta;190;5;8;24;2
+Panna cotta;200;3;14;17;0
+Cannelloni;150;8;7;14;1.5
+Ravioli ricotta épinards;190;8;6;25;1.5
+Tortellini (cuits);170;7;5;25;1.5
+Pâtes aux fruits de mer;150;8;4;20;1
+Escalope viennoise;270;20;14;16;1
+Bratwurst;300;13;27;1;0
+Strudel aux pommes;250;3;10;37;2
+Pierogi;180;6;5;28;1.5
+Bortsch;45;1.5;2;5;1
+Blinis;220;7;6;34;1
+Gaspacho;45;1;3;4;1
+Tortilla espagnole;170;7;11;11;1
+Croquetas;230;7;13;20;1
+Patatas bravas;160;3;8;20;2
+Souvlaki de poulet;170;24;7;2;0
+Spanakopita;260;7;16;22;1.5
+Dolmades (feuilles de vigne farcies);170;3;9;19;2
+Kefta;250;17;19;3;0.5
+Shawarma de poulet;190;19;10;5;0.5
+Baklava;430;6;25;45;2
+Halva;510;12;29;55;4
+Labneh;180;7;16;3;0
+Boulettes de viande;230;15;16;7;0.5
+Pastilla;270;12;16;19;1.5
+Brik à l'œuf;250;9;16;17;1
+Harira;60;3;2;8;1.5
+Tajine d'agneau;140;12;8;6;2
+Cornes de gazelle;420;7;22;48;2
+Loukoum;320;0.5;0;80;0
+Poulet aigre-doux;190;10;9;18;0.5
+Bœuf aux oignons;150;12;9;5;1
+Porc au caramel;230;14;15;9;0
+Canard laqué;330;19;28;1;0
+Riz gluant;100;2;0.2;22;0.5
+Dim sum (har gao);160;7;5;22;0.5
+Bao au porc;230;8;7;33;1.5
+Nouilles instantanées (préparées);110;2.5;4;16;1
+Soupe tom yum;40;4;1.5;3;0.5
+Curry vert thaï;120;7;8;5;1
+Satay de poulet;190;20;10;5;1
+Rouleaux de printemps;110;4;2;19;1.5
+Bun cha;150;9;6;15;1
+Kimchi;15;1;0.5;2.4;1.6
+Bulgogi;190;18;10;7;0.5
+Japchae;140;3;5;21;1
+Tonkatsu;260;19;14;14;1
+Katsu curry;130;6;5;15;1.5
+Okonomiyaki;180;7;9;18;1.5
+Takoyaki;190;8;8;21;1
+Yakitori;170;20;8;4;0
+Saumon teriyaki;200;20;10;7;0
+Tempura de légumes;200;3;12;21;2
+Mochi;230;2;0.5;54;0.5
+Dorayaki;300;7;6;56;1.5
+Dal tadka;120;7;5;14;4
+Palak paneer;150;7;11;7;2
+Biryani au poulet;165;9;6;19;1
+Paneer;300;18;23;3;0
+Lassi;70;3;2;10;0
+Raita;60;3;3;5;0.3
+Poulet tandoori;150;22;6;2;0
+Tamales;200;6;10;22;3
+Empanadas à la viande;260;9;14;24;1.5
+Ceviche;90;15;1;5;0.5
+Feijoada;150;10;7;11;4
+Poulet barbecue;190;22;8;6;0.5
+Travers de porc (ribs);290;21;22;3;0
+Pulled pork;210;19;12;7;0
+Corn dog;270;8;15;27;1
+Clam chowder;90;4;5;7;0.5
+Jambalaya;140;8;5;16;1.5
+Poutine;230;8;12;22;2
+Cobb salad;150;12;10;3;1.5
+Apple pie;240;2;11;34;1.5
+Cinnamon roll;380;6;17;53;2
+Tarte aux noix de pécan;410;5;21;54;2
+Frites cheddar-bacon;280;7;17;24;2
+Milkshake;110;3;3;18;0
+Sundae;160;3;5;27;0
+McFlurry (type);190;4;6;29;0
+Pomelo;38;0.8;0;9.6;1
+Grenade;83;1.7;1.2;19;4
+Figue;74;0.8;0.3;19;3
+Litchi;66;0.8;0.4;17;1.3
+Papaye;43;0.5;0.3;11;1.7
+Fruit de la passion;97;2.2;0.7;23;10
+Noix de coco (chair);350;3.3;33;15;9
+Prune;46;0.7;0.3;11;1.4
+Nectarine;44;1.1;0.3;11;1.7
+Mandarine;53;0.8;0.3;13;1.8
+Pamplemousse;42;0.8;0.1;11;1.6
+Cassis;63;1.4;0.4;15;4.3
+Groseilles;56;1.4;0.2;14;4.3
+Mûres;43;1.4;0.5;10;5.3
+Rhubarbe (cuite);20;0.9;0.1;4;2
+Kaki;70;0.6;0.2;19;3.6
+Figues sèches;250;3.3;1;64;10
+Pruneaux;240;2.2;0.4;64;7
+Cranberries séchées;310;0.1;1.4;82;5
+Banane plantain (cuite);120;0.8;0.2;31;2.3
+Châtaignes (cuites);130;2;1.4;28;5
+Jackfruit;95;1.7;0.6;23;1.5
+Cresson;11;2.3;0.1;1.3;0.5
+Mâche;20;2;0.4;2;1.5
+Laitue romaine;17;1.2;0.3;3.3;2.1
+Chou chinois;13;1.5;0.2;2.2;1
+Pak choï (cuit);12;1.6;0.2;1.8;1
+Chou-rave;27;1.7;0.1;6;3.6
+Rutabaga (cuit);35;1;0.2;8;2.5
+Panais (cuit);70;1.3;0.3;16;4
+Topinambour (cuit);60;2;0;13;2
+Salsifis (cuit);20;1.5;0.2;3;3
+Céleri branche;16;0.7;0.2;3;1.6
+Piment;40;1.9;0.4;9;1.5
+Coriandre;23;2.1;0.5;3.7;2.8
+Basilic;23;3.2;0.6;2.7;1.6
+Menthe;44;3.3;0.7;8;6.8
+Ciboulette;30;3.3;0.7;4.4;2.5
+Pousses de soja;30;3;0.2;6;1.8
+Riz sauvage (cuit);100;4;0.3;21;1.8
+Couscous complet (cuit);110;4;0.5;22;3
+Blé (cuit);115;4;0.7;23;3
+Tapioca;360;0.2;0;88;0.9
+Pain de campagne;245;8;1.5;50;3
+Pain sans gluten;250;4;7;42;4
+Pain azyme;340;10;1;75;3
+Tortilla de maïs;218;5.7;2.9;44;6.3
+Pâte feuilletée;550;6;38;47;2
+Pâte brisée;470;7;28;47;2
+Haricots blancs sauce tomate;85;4.5;0.5;14;4
+Flageolets (cuits);110;7;0.5;18;5
+Yaourt à boire;65;3;1.5;10;0
+Beurre allégé;400;1;40;1;0
+Fromage en portion (type Babybel);300;21;24;0;0
+Saint-Nectaire;350;22;28;0.5;0
+Morbier;330;24;26;0;0
+Maroilles;340;21;28;0;0
+Époisses;330;19;28;0;0
+Bleu d'Auvergne;350;21;29;0;0
+Gorgonzola;350;20;29;0;0
+Pecorino;390;28;31;0;0
+Munster;330;20;27;0.5;0
+Tomme de Savoie;350;24;28;0;0
+Beaufort;400;27;32;0;0
+Mimolette;350;27;27;0;0
+Edam;350;25;27;1.4;0
+Gouda;355;25;27;2;0
+Barre Mars (type);450;4;17;70;1
+Twix (type);490;5;24;64;1
+Kinder Bueno (type);570;9;37;50;2
+Kinder barre (type);560;9;35;50;1.5
+Oreo (biscuit);480;5;20;70;2
+Gaufrette chocolat;480;5;22;66;2
+Sablé au beurre;480;6;24;62;2
+Spéculoos;480;5;19;72;2
+Chips soufflées (type Pringles);520;4;31;53;3
+Sirop dilué;35;0;0;9;0
+Jus multifruits;47;0.5;0.1;11;0.2
+Lait de riz;50;0.1;1;10;0
+Eau de coco;19;0.7;0.2;3.7;1.1
+Kombucha;15;0;0;3.5;0
+Jus de carotte;40;0.9;0.2;9;0.8
+Porto;160;0.1;0;12;0
+Sangria;75;0;0;9;0
+Sauce barbecue;165;1;0.5;38;0.5
+Sauce béarnaise;300;1.5;30;4;0
+Sauce hollandaise;350;2;37;2;0
+Tapenade;270;2;27;3;3
+Aïoli;600;1;65;2;0
+Sauce tartare;350;1;37;5;0
+Sauce curry;110;1.5;7;11;0.5
+Sauce teriyaki;120;4;0;26;0
+Tabasco (sauce piquante);12;1;0.4;1;0
+Vinaigre balsamique;90;0.5;0;17;0
+Câpres;25;2;0.9;5;3
+Cassonade;380;0;0;98;0
+Gainer (poudre);390;20;5;70;1
+Boisson protéinée prête à boire;50;8;1;3;0
+Pudding protéiné;75;10;1.5;5;0.5
+Barre énergétique aux dattes;370;5;10;65;6
+Gel énergétique;250;0;0;62;0
+Boisson isotonique;25;0;0;6;0
+Nuggets végétaux;230;12;11;20;4
+Saucisse végétale;220;18;12;8;4
+Fromage végétal;270;1;22;17;1
+Jus d'orange pressé;45;0.7;0.2;10;0.2
+Jus d'orange à base de concentré;43;0.7;0.1;10;0.2
+Jus d'orange avec pulpe;46;0.8;0.2;10.5;0.5
+Nectar d'orange;48;0.3;0;11.5;0
+Jus de pomme à base de concentré;44;0.1;0.1;10.5;0.1
+Jus de pomme trouble (pur jus);46;0.1;0.1;11;0.2
+Jus de pomme-poire;46;0.1;0.1;11;0.2
+Jus de raisin blanc;60;0.3;0.1;15;0.1
+Jus de raisin rouge;62;0.3;0.1;15.5;0.1
+Jus d'ananas;50;0.4;0.1;12;0.2
+Jus de pamplemousse;39;0.5;0.1;9;0.1
+Jus de citron (pressé);22;0.4;0.2;6.9;0.3
+Jus de citron vert;25;0.4;0.1;8.4;0.4
+Jus de légumes (type V8);20;0.8;0.1;4;0.6
+Jus de betterave;40;1.2;0.1;9;0.3
+Jus de céleri;14;0.7;0.1;3;0.9
+Jus de concombre;14;0.6;0.1;3;0.3
+Jus vert détox (pressé à froid);30;1;0.2;6;0.5
+Jus de gingembre (shot);50;1;0.5;11;0
+Jus de carotte-orange;40;0.8;0.1;9;0.5
+Jus de cranberry (cocktail);46;0.1;0.1;12;0.1
+Jus de cranberry léger;5;0;0;1;0
+Jus de grenade;54;0.2;0.3;13;0.1
+Jus de mangue;60;0.4;0.1;15;0.5
+Nectar de mangue;55;0.2;0;13.5;0.3
+Nectar de pêche;50;0.3;0;12;0.4
+Nectar de poire;50;0.2;0;12;0.5
+Nectar d'abricot;50;0.3;0;12;0.5
+Nectar de fraise;45;0.3;0.1;10.5;0.3
+Jus de pastèque;30;0.6;0.1;7.5;0.2
+Jus de melon;34;0.8;0.2;8;0.5
+Jus de kiwi;52;1;0.4;12;1
+Jus de fruit de la passion;50;0.5;0;12;0.2
+Jus multivitaminé;48;0.4;0.1;11.3;0.2
+Jus tropical;50;0.4;0.1;12;0.3
+Jus ACE (orange, carotte, citron);44;0.5;0.1;10;0.2
+Jus de goyave;55;0.5;0.1;13;0.5
+Jus de litchi;60;0.3;0;15;0.2
+Jus de cerise;55;0.5;0.1;13;0.3
+Jus de myrtille;55;0.4;0.1;13;0.2
+Jus de cassis;50;0.4;0.1;12;0.2
+Jus de pruneau;70;0.6;0;17;1
+Jus de canne à sucre;70;0.2;0;17;0
+Jus d'aloe vera;15;0;0;3.5;0
+Smoothie fraise-banane (commerce);60;0.6;0.2;14;1.2
+Smoothie mangue-passion;65;0.6;0.2;15;1
+Smoothie vert (épinards, pomme, kiwi);50;0.8;0.3;11;1.2
+Smoothie fruits rouges;55;0.7;0.2;12.5;1.5
+Smoothie protéiné;70;8;1.5;7;1
+Citronnade maison;35;0;0;9;0
+Diabolo menthe;40;0;0;10;0
+Grenadine (diluée);40;0;0;10;0
+Sirop (pur, avant dilution);270;0;0;67;0
+Boisson aux fruits (type Capri-Sun);40;0;0;9.5;0
+Cidre sans alcool;38;0;0;9;0
+Eau aromatisée;1;0;0;0.2;0
 Magret de canard (grillé);230;27;13;0;0
 Canard confit;290;24;21;0;0
 Lapin (cuit);170;29;5.5;0;0
@@ -768,7 +1069,21 @@ Café au lait;30;1.5;1.5;2.5;0
 Bière sans alcool;25;0.3;0;5;0
 Vin rosé;78;0.1;0;1.5;0`.split("\n").map(l=>{const a=l.split(";");return{nom:a[0],k:+a[1],p:+a[2],l:+a[3],c:+a[4],f:+a[5]}});
 DB.splice(0,DB.length,...DB.filter((p,i,a)=>a.findIndex(q=>norm(q.nom)===norm(p.nom))===i));
-const POR=`whey|30|1 dose (1 scoop)
+const POR=`jus de citron|15|1 c. à soupe
+jus de gingembre|30|1 shot
+jus de cranberry leger|250|1 verre
+jus de legumes|250|1 verre
+jus vert|250|1 bouteille
+sirop|20|1 c. à soupe
+nectar|200|1 verre
+smoothie|250|1 bouteille (25 cl)
+citronnade|250|1 verre
+diabolo|250|1 verre
+grenadine|250|1 verre
+boisson aux fruits|200|1 brique
+cidre sans|250|1 verre
+eau aromatisee|250|1 verre
+whey|30|1 dose (1 scoop)
 proteine vegetale|30|1 dose
 caseine|30|1 dose
 huile|10|1 c. à soupe
@@ -906,10 +1221,50 @@ poulet|150|1 blanc
 saumon|130|1 pavé
 pates|200|1 assiette
 riz|150|1 portion
-soupe|300|1 bol`.split("\n").map(l=>l.split("|"));
+soupe|300|1 bol
+milkshake|300|1 verre
+sundae|150|1 coupe
+mcflurry|200|1 pot
+profiteroles|100|3 choux
+tarte tatin|120|1 part
+paris-brest|110|1 part
+mille-feuille|120|1 part
+religieuse|80|1 pièce
+chou a la creme|60|1 chou
+chouquettes|25|5 chouquettes
+palmier|25|1 palmier
+chausson|90|1 chausson
+pain aux raisins|90|1 pièce
+canele|50|1 canelé
+financier|25|1 financier
+churros|80|4 churros
+beignet|70|1 beignet
+oreo|30|3 biscuits
+speculoos|13|2 biscuits
+sable|25|3 biscuits
+gaufrette|20|3 gaufrettes
+kinder bueno|43|1 barre
+kinder barre|21|1 barre
+twix|50|2 barres
+barre mars|51|1 barre
+fromage en portion|17|1 portion
+baklava|50|2 pièces
+mochi|45|1 mochi
+tapioca|30|1 portion
+sauce|30|2 c. à soupe
+tabasco|3|quelques gouttes
+sangria|150|1 verre
+porto|70|1 verre
+kombucha|250|1 bouteille
+eau de coco|250|1 verre
+gainer|60|1 dose
+boisson proteinee|330|1 bouteille
+barre energetique|45|1 barre
+gel energetique|40|1 gel
+boisson isotonique|500|1 bidon`.split("\n").map(l=>l.split("|"));
 POR.forEach(([k,g,lab])=>DB.forEach(p=>{if(!p.pg&&norm(p.nom).startsWith(k)){p.pg=+g;p.portion=lab}}));
 let FL=[];
-const MINE=()=>J("mine",[]),AIC=()=>J("aic",{}),OFFF="code,product_name,brands,nutriments,image_front_small_url";
+const ENC=()=>J("enc",{}),MINE=()=>J("mine",[]),AIC=()=>J("aic",{}),OFFF="code,product_name,brands,nutriments,image_front_small_url";
 const nut=p=>{const x=p.nutriments||{};const k=+x["energy-kcal_100g"]||(+x["energy_100g"]?x["energy_100g"]/4.184:0);return{nom:[p.product_name,p.brands].filter(Boolean).join(" – ")||"Produit",k,p:+x.proteins_100g||0,l:+x.fat_100g||0,c:+x.carbohydrates_100g||0,f:+x.fiber_100g||0,img:p.image_front_small_url||p.image_small_url||""}};
 function foodHTML(p){const i=FL.push(p)-1,th=/^https:/.test(p.img||"")?`<img class="th${p.big?" big":""}" src="${esc(p.img)}" alt="" loading="lazy" onerror="this.remove()">`:"";
   return `<div class="card food" data-i="${i}"><div class="fh">${th}<div><b>${esc(p.nom)}</b><span class="mute">Pour 100 g : ${n(p.k)} kcal · P ${r1(p.p)} · L ${r1(p.l)} · G ${r1(p.c)}</span>${p.portion?`<span class="mute">Portion : ${esc(p.portion)} (${n(p.pg)} g)</span>`:""}</div></div>
@@ -934,26 +1289,35 @@ const COMP={
  {id:"g",label:"Toppings (par taco)",type:"multi",scale:1,def:[0,1],opts:[["Oignon, coriandre",40,1.1,0.1,9,1.7,10],["Salsa",35,1.5,0.2,7,1.5,20],["Guacamole",150,2,13,8,5,20],["Fromage râpé",380,27,29,1.5,0,10],["Crème / crema",290,2.5,30,3,0,15],["Chou",25,1.3,0.1,6,2.5,10],["Citron vert",29,1.1,0.3,9,2.8,5]]}]}
 };
 let CS=null;
-function compCalc(){const T=COMP[CS.name],m=T.mult[1][CS.mult][1],t={g:0,k:0,p:0,l:0,c:0,f:0};
-  T.groups.forEach(G=>{const sel=G.type==="fixed"?G.opts.map((_,i)=>i):CS.sel[G.id]||[];sel.forEach(i=>{const o=G.opts[i],g=(o[6]??G.g)/(G.share&&sel.length?sel.length:1)*(G.scale?m:1),f=g/100;t.g+=g;t.k+=o[1]*f;t.p+=o[2]*f;t.l+=o[3]*f;t.c+=o[4]*f;t.f+=o[5]*f})});return t}
-function openComp(name){const T=COMP[name];CS={name,mult:T.mult[2],sel:{},part:1,meal:mealNow()};T.groups.forEach(G=>{if(G.type==="one")CS.sel[G.id]=[G.def];if(G.type==="multi")CS.sel[G.id]=[...G.def]});
+function compCalc(){const T=COMP[CS.name],m=T.mult?T.mult[1][CS.mult][1]:1,t={g:0,k:0,p:0,l:0,c:0,f:0};
+  const a1=(o,g)=>{const f=g/100;t.g+=g;t.k+=o[1]*f;t.p+=o[2]*f;t.l+=o[3]*f;t.c+=o[4]*f;t.f+=o[5]*f};
+  T.groups.forEach(G=>{
+    if(G.type==="qty"){Object.entries(CS.sel[G.id]||{}).forEach(([i,c])=>{if(c>0)a1(G.opts[i],c*G.opts[i][6])});return}
+    const sel=G.type==="fixed"?G.opts.map((_,i)=>i):CS.sel[G.id]||[];
+    sel.forEach(i=>{const o=G.opts[i];a1(o,(o[6]??G.g)/(G.share&&sel.length?sel.length:1)*(G.scale?m:1))})});return t}
+function openComp(name){const T=COMP[name];CS={name,mult:T.mult?T.mult[2]:0,sel:{},part:1,meal:mealNow()};
+  T.groups.forEach(G=>{if(G.type==="one")CS.sel[G.id]=[G.def];if(G.type==="multi")CS.sel[G.id]=[...G.def];if(G.type==="qty")CS.sel[G.id]={...(G.def||{})}});
   const ch=(id,type,o,sel)=>o.map((x,i)=>`<label class="opt"><input type="${type==="one"?"radio":"checkbox"}" name="${id}" data-g="${id}" data-i="${i}"${sel.includes(i)?" checked":""}><span>${esc(x[0])}</span></label>`).join("");
+  const qt=G=>G.opts.map((o,i)=>`<div class="item"><div>${esc(o[0])}<small>${o[6]} g / unité</small></div><div class="step"><button class="alt sm" data-s="${G.id}:${i}:-1" aria-label="Moins">−</button><b id="q-${G.id}-${i}">${CS.sel[G.id][i]||0}</b><button class="alt sm" data-s="${G.id}:${i}:1" aria-label="Plus">+</button></div></div>`).join("");
   const box=$("#outP");
   box.innerHTML=`<div class="card"><div class="row"><b style="font-size:18px">${esc(name)}</b><button class="x fix" id="cx" aria-label="Fermer" style="margin-left:auto">×</button></div>
-  <label>${T.mult[0]}</label><div class="opts">${T.mult[1].map((o,i)=>`<label class="opt"><input type="radio" name="mult" data-m="${i}"${i===CS.mult?" checked":""}><span>${esc(o[0])}</span></label>`).join("")}</div>
-  ${T.groups.filter(G=>G.type!=="fixed").map(G=>`<label>${esc(G.label)}</label><div class="opts">${ch(G.id,G.type,G.opts,CS.sel[G.id])}</div>`).join("")}
+  ${T.mult?`<label>${T.mult[0]}</label><div class="opts">${T.mult[1].map((o,i)=>`<label class="opt"><input type="radio" name="mult" data-m="${i}"${i===CS.mult?" checked":""}><span>${esc(o[0])}</span></label>`).join("")}</div>`:""}
+  ${T.groups.filter(G=>G.type!=="fixed").map(G=>`<label>${esc(G.label)}</label>`+(G.type==="qty"?`<div>${qt(G)}</div>`:`<div class="opts">${ch(G.id,G.type,G.opts,CS.sel[G.id])}</div>`)).join("")}
   ${T.groups.filter(G=>G.type==="fixed").map(G=>`<p class="mute" style="margin-top:12px">Inclus : ${G.opts.map(o=>esc(o[0])).join(", ")}</p>`).join("")}</div><div class="card" id="cres"></div>`;
   box.querySelectorAll("[data-m]").forEach(e=>e.onchange=()=>{CS.mult=+e.dataset.m;compRes()});
   box.querySelectorAll("[data-g]").forEach(e=>e.onchange=()=>{const id=e.dataset.g,i=+e.dataset.i;let a=CS.sel[id]||[];a=e.type==="radio"?[i]:e.checked?[...a,i]:a.filter(x=>x!==i);CS.sel[id]=a;compRes()});
+  box.querySelectorAll("[data-s]").forEach(b=>b.onclick=()=>{const[id,i,d]=b.dataset.s.split(":"),o=CS.sel[id];o[i]=Math.max(0,(o[i]||0)+ +d);$(`#q-${id}-${i}`).textContent=o[i];compRes()});
   $("#cx").onclick=()=>search(false);compRes()}
 function compRes(){
-  const t=compCalc(),T=COMP[CS.name],pt=CS.part,r=$("#cres"),lst=T.groups.filter(G=>G.type!=="fixed").flatMap(G=>(CS.sel[G.id]||[]).map(i=>G.opts[i][0])).join(", "),nm=`${CS.name} ${T.mult[1][CS.mult][0].split(" ·")[0]} (${lst})`;
-  r.innerHTML=`<div class="mute">Plat entier : ${n(t.g)} g · ${n(t.k)} kcal</div>
+  const t=compCalc(),T=COMP[CS.name],pt=CS.part,r=$("#cres"),
+  lst=T.groups.filter(G=>G.type!=="fixed").flatMap(G=>G.type==="qty"?Object.entries(CS.sel[G.id]||{}).filter(([,c])=>c>0).map(([i,c])=>`${c}× ${G.opts[i][0]}`):(CS.sel[G.id]||[]).map(i=>G.opts[i][0])).join(", "),
+  nm=`${CS.name}${T.mult?" "+T.mult[1][CS.mult][0].split(" ·")[0]:""} (${lst})`;
+  r.innerHTML=`<div class="mute">Total : ${n(t.g)} g · ${n(t.k)} kcal</div>
   <label for="cpart">Part mangée</label><select id="cpart">${[[1,"Tout"],[.75,"¾"],[.5,"½"],[1/3,"⅓"],[.25,"¼"],[1/6,"⅙"],[1/8,"⅛"]].map(a=>`<option value="${a[0]}"${a[0]===pt?" selected":""}>${a[1]}</option>`).join("")}</select>
   <div class="big" style="margin-top:16px">${n(t.k*pt)} kcal</div>
   <div class="legend" style="margin-top:8px"><span><span class="dot" style="background:var(--p)"></span>Prot. ${n(t.p*pt)} g</span><span><span class="dot" style="background:var(--l)"></span>Lip. ${n(t.l*pt)} g</span><span><span class="dot" style="background:var(--g)"></span>Gluc. ${n(t.c*pt)} g</span><span>Fibres ${n(t.f*pt)} g</span></div>
   <label for="cmeal">Repas</label><select id="cmeal">${MEALS.map(m=>`<option${m===CS.meal?" selected":""}>${m}</option>`).join("")}</select>
-  <button id="cadd" style="margin-top:12px">Ajouter au journal</button>`;
+  <button id="cadd" style="margin-top:12px"${t.g?"":" disabled"}>Ajouter au journal</button>`;
   $("#cpart").onchange=e=>{CS.part=+e.target.value;compRes()};$("#cmeal").onchange=e=>{CS.meal=e.target.value};
   $("#cadd").onclick=e=>{add({m:CS.meal,nom:nm,g:t.g*pt,k:t.k*pt,p:t.p*pt,l:t.l*pt,c:t.c*pt,f:t.f*pt});e.target.textContent="Ajouté ✓"}}
 const ING={};`poulet_g;Poulet grillé;165;31;3.6;0;0
@@ -1076,7 +1440,100 @@ the;Thé / infusion;1;0;0;0.2;0
 cacao_c;Chocolat chaud (lait);85;3.5;3;11;0.5
 sucre;Sucre;400;0;0;100;0
 sirop;Sirop;270;0;0;67;0
-chantilly;Chantilly;300;2;30;5;0`.split("\n").forEach(l=>{const a=l.split(";");ING[a[0]]=[a[1],+a[2],+a[3],+a[4],+a[5],+a[6]]});
+chantilly;Chantilly;300;2;30;5;0
+strasb;Saucisse de Strasbourg;270;12;24;2;0
+tenders;Tenders de poulet;260;17;15;13;1
+wings;Wings de poulet;270;22;19;1;0
+bechamel;Béchamel;120;4;8;8;0.3
+soupe_l;Soupe de légumes;35;1;1;5;1.2
+velo;Velouté de légumes;45;1;2;6;1
+soupe_t;Soupe de tomate;40;1;1.5;6;1
+bouillon;Bouillon;15;1;0.5;1;0
+curry_s;Sauce curry coco;140;2;12;6;1
+tikka_s;Sauce tikka masala;120;2;8;9;1
+naan;Pain naan;290;9;6;50;2
+semoule;Semoule (cuite);112;3.8;0.2;23;1.4
+pc;Pois chiches (cuits);164;9;2.6;27;8
+leg_c;Légumes de couscous;35;1;0.3;7;2
+agneau;Agneau (gigot);215;27;12;0;0
+rsec;Raisins secs;300;3;0.5;75;4
+sauc;Saucisson sec;410;27;33;1;0
+crepe;Crêpe sucrée;215;6;8;29;1
+galette_s;Galette de sarrasin;170;9;8;15;2
+erable;Sirop d'érable;260;0;0;67;0
+pancake;Pancake;230;6;8;33;1.2
+gaufre;Gaufre;300;6;14;37;1
+skyr;Skyr;63;11;0.2;4;0
+yg0;Yaourt grec 0%;55;10;0.2;3.5;0
+fb0;Fromage blanc 0%;45;8;0.2;4;0
+granola;Granola;450;9;18;62;6
+noix;Noix;650;15;65;14;7
+muesli;Muesli;370;9;6;66;7
+cf;Corn flakes;375;7;1;84;3
+cchoco;Céréales chocolatées;385;7;4;80;5
+glace;Crème glacée;200;3.5;11;22;0.3
+sorbet;Sorbet;120;0.4;0;30;1
+cornet;Cornet (gaufrette);380;9;4;80;3
+sauce_ch;Sauce chocolat;300;3;10;50;2
+maki_s;Maki saumon;140;5;1.5;27;0.8
+maki_t;Maki thon;135;6;0.5;27;0.8
+maki_a;Maki avocat;130;2;3;24;1
+cal;California roll;150;3;4;24;1
+nig_s;Nigiri saumon;150;8;3;22;0.5
+nig_t;Nigiri thon;140;9;1;22;0.5
+sash;Sashimi de saumon;145;20;7;0;0
+gyoza;Gyoza;190;7;7;24;1.5
+tempura;Tempura de crevettes;230;9;13;20;1
+miso;Soupe miso;30;2;1;3;0.5
+soja;Sauce soja;60;8;0.1;5;0.8
+chips;Chips;540;6;35;50;4
+crackers;Crackers apéritif;490;8;22;62;2.5
+houmous;Houmous;237;8;18;14;6
+tzatziki;Tzatziki;70;3;5;3;0.3
+onionr;Onion rings;300;4;17;32;2
+soda;Soda;42;0;0;10.6;0
+biere;Bière;43;0.5;0;3.6;0
+vin;Vin;85;0.1;0;2.6;0
+champ;Champagne;85;0.2;0;1.5;0
+spirit;Spiritueux (whisky, rhum…);230;0;0;0;0
+cocktail;Cocktail (spritz, mojito…);70;0;0;8;0
+croiss;Croissant;410;8;22;45;2
+pac;Pain au chocolat;420;8;23;46;2.5
+fruit;Fruit frais;55;0.8;0.2;14;2.5
+puree;Purée de pommes de terre;95;2;4;12;1.2
+lent;Lentilles (cuites);116;9;0.4;20;8
+pdouce;Patate douce (cuite);90;2;0.1;21;3.3
+cabillaud;Cabillaud (cuit);105;23;1;0;0
+hv;Haricots verts (cuits);35;1.9;0.3;7;3.2
+brocoli;Brocoli (cuit);35;2.4;0.4;7;3.3
+courg;Courgette (cuite);20;1.2;0.3;3;1
+rata;Ratatouille;55;1.2;3;5.5;2
+j_orange;Orange pressée;45;0.7;0.2;10;0.2
+j_pomme;Pomme;46;0.1;0.1;11;0.2
+j_raisin;Raisin;60;0.3;0.1;15;0.1
+j_ananas;Ananas;50;0.4;0.1;12;0.2
+j_pamplemousse;Pamplemousse;39;0.5;0.1;9;0.1
+j_citron;Citron;22;0.4;0.2;6.9;0.3
+j_citron_vert;Citron vert;25;0.4;0.1;8.4;0.4
+j_carotte;Carotte;40;0.9;0.2;9;0.8
+j_tomate;Tomate;17;0.8;0.1;3.5;0.4
+j_betterave;Betterave;40;1.2;0.1;9;0.3
+j_concombre;Concombre;14;0.6;0.1;3;0.3
+j_celeri;Céleri;14;0.7;0.1;3;0.9
+j_vert;Jus vert (épinards, concombre)…;20;1.5;0.2;3;1
+j_gingembre;Gingembre;50;1;0.5;11;0
+j_cranberry;Cranberry;46;0.1;0.1;12;0.1
+j_grenade;Grenade;54;0.2;0.3;13;0.1
+j_mangue;Mangue;60;0.4;0.1;15;0.5
+j_peche;Pêche;50;0.4;0;12;0.5
+j_poire;Poire;50;0.2;0;12;0.5
+j_abricot;Abricot;50;0.5;0.1;12;0.7
+j_fraise;Fraise;40;0.5;0.1;9;0.5
+j_pasteque;Pastèque;30;0.6;0.1;7.5;0.2
+j_melon;Melon;34;0.8;0.2;8;0.5
+j_kiwi;Kiwi;52;1;0.4;12;1
+j_passion;Fruit de la passion;50;0.5;0;12;0.2
+j_coco;Eau de coco;19;0.7;0.2;3.7;1.1`.split("\n").forEach(l=>{const a=l.split(";");ING[a[0]]=[a[1],+a[2],+a[3],+a[4],+a[5],+a[6]]});
 const X=o=>{const[k,g,nm]=[].concat(o),a=[...ING[k]];if(nm)a[0]=nm;if(g!==undefined)a[6]=g;return a};
 const GR=(id,label,type,g,o,def,e={})=>({id,label,type,g,scale:e.s??1,share:e.sh,def,opts:o.map(X)});
 const M3=[["Petit",.8],["Normal",1],["Grand",1.3]],M4=[["Individuelle 26 cm",1],["Moyenne 30 cm",1.35],["Grande 33 cm",1.6],["Familiale 40 cm",2.4]];
@@ -1153,6 +1610,83 @@ COMP["Omelette"]={mult:["Nombre d'œufs",[["2",2],["3",3],["4",4]],0],groups:[
  GR("o","Œufs","fixed",55,[["oeuf",55,"Œufs"]],0),
  GR("g","Garnitures","multi",30,[["emmental",25,"Fromage râpé"],["jambon",40],["lardons",30],["champi",50],["oignon",25],["poivron",30],["epinards",40],["chevre",30],["legumes_g",60]],[]),
  GR("m","Matière grasse","one",5,["beurre",["huile",5],["huile",0,"Sans (poêle antiadhésive)"]],0,{s:0})]};
+const N4=[["1",1],["2",2],["3",3],["4",4]];
+COMP["Hot-dog"]={mult:["Nombre",[["1",1],["2",2],["3",3]],0],groups:[
+ GR("p","Pain","fixed",70,[["bun",70,"Pain à hot-dog"]],0),
+ GR("v","Saucisse","one",80,["strasb","merguez",["dinde",80,"Saucisse de volaille"]],0),
+ GR("g","Garnitures","multi",20,[["oignon",15],["cornichon",15],["emmental",15,"Fromage"],["crud",30]],[0]),
+ GR("s","Sauces","multi",15,["ketchup","moutarde","mayo","burger_s"],[0,1])]};
+COMP["Croque-monsieur / madame"]={mult:["Nombre",[["1",1],["2",2]],0],groups:[
+ GR("p","Pain","fixed",60,[["mie",60,"Pain de mie (2 tranches)"]],0),
+ GR("v","Garniture","multi",45,["jambon",["jambon_c",40],["poulet_g",50],["saumon_f",40]],[0],{sh:1}),
+ GR("f","Fromage","multi",40,["emmental","raclette","chevre","mozza"],[0]),
+ GR("b","Béchamel","one",30,[["bechamel"],["bechamel",0,"Sans béchamel"]],0),
+ GR("x","En plus","multi",50,[["oeuf",50,"Œuf (madame)"],["tomate",30]],[])]};
+COMP["Soupe"]={mult:["Taille",[["Petit (250 ml)",.8],["Bol (300 ml)",1],["Grand (450 ml)",1.5]],1],groups:[
+ GR("b","Soupe","one",300,["soupe_l","velo","soupe_t",["bouillon",300,"Bouillon clair"]],0),
+ GR("x","Ajouts","multi",15,[["croutons",15],["creme_f",15],["emmental",15,"Fromage râpé"],["lardons",15],["baguette",30,"Tranche de pain"],["huile",5,"Filet d'huile"]],[],{s:0})]};
+COMP["Assiette composée"]={mult:["Taille",M3,1],groups:[
+ GR("f","Féculent","one",150,["riz","riz_c","pates",["pdt",180],["frites",150],"puree","quinoa","semoule","lent","pdouce",["baguette",0,"Aucun"]],0),
+ GR("v","Protéine","one",120,["poulet_g","boeuf_g",["boeuf_h",100],"porc","agneau","dinde","saumon_c","cabillaud","crevettes",["oeuf",110,"Œufs (2)"],"tofu","kebab_v"],0),
+ GR("l","Légumes","multi",100,["legumes_g","hv","brocoli",["carotte",80],"epinards","rata","champi","courg","salade","tomate"],[0]),
+ GR("s","Sauce / matière grasse","multi",20,[["creme_f",30,"Sauce crème"],["tomate_s",60],["ketchup",15],["mayo",15],["beurre",8],["huile",8]],[],{s:0})]};
+COMP["Curry / plat en sauce"]={mult:["Taille",M3,1],groups:[
+ GR("v","Protéine","one",120,["poulet_g","boeuf_g","agneau","crevettes","tofu",["pc",150,"Pois chiches"],["legumes_g",150,"Légumes seulement"]],0),
+ GR("s","Sauce","one",120,["curry_s","tikka_s",["tomate_s",120],["creme_f",50,"Sauce crème"]],0),
+ GR("l","Légumes","multi",80,["legumes_g","epinards",["pdt",100,"Pommes de terre"],"champi"],[]),
+ GR("f","Accompagnement","one",150,["riz","riz_c",["naan",90],"semoule",["riz",0,"Aucun"]],0)]};
+COMP["Ramen / soupe asiatique"]={mult:["Taille",M3,1],groups:[
+ GR("b","Bouillon","fixed",300,[["bouillon",300]],0),
+ GR("n","Nouilles","one",150,["nouilles",["nouilles",100,"Peu de nouilles"]],0),
+ GR("v","Protéine(s) · quantité partagée","multi",80,["poulet_g",["porc",80,"Porc (chashu)"],["oeuf",55,"Œuf mollet"],"tofu","crevettes","boeuf_g"],[0],{sh:1}),
+ GR("t","Toppings","multi",20,[["mais",20],["champi",30],["sesame",5],["huile",5,"Huile pimentée"]],[],{s:0})]};
+COMP["Wok (riz / nouilles sautés)"]={mult:["Taille",M3,1],groups:[
+ GR("f","Féculent","one",200,["riz","nouilles",["riz_c",200]],0),
+ GR("v","Protéine","one",100,["poulet_g","boeuf_g","porc","crevettes","tofu","oeuf"],0),
+ GR("l","Légumes","multi",80,["legumes_g","poivron","carotte","champi",["hv",80]],[0]),
+ GR("s","Sauce","one",25,["soja_s","cacahuete_s",["soja",20,"Sauce soja nature"]],0,{s:0}),
+ GR("h","Huile de cuisson","fixed",8,[["huile",8]],0,{s:0})]};
+COMP["Couscous"]={mult:["Taille",M3,1],groups:[
+ GR("f","Semoule","fixed",200,[["semoule",200]],0),
+ GR("v","Viande(s) · quantité partagée","multi",150,["poulet_g","agneau",["merguez",80],"boeuf_g","kebab_v"],[0,2],{sh:1}),
+ GR("l","Légumes","fixed",200,[["leg_c",200]],0),
+ GR("x","En plus","multi",50,[["pc",60,"Pois chiches"],["rsec",20,"Raisins secs"],["huile",8,"Huile / beurre"],["harissa",10]],[0],{s:0})]};
+COMP["Raclette"]={mult:["Appétit",[["Léger · 150 g de fromage",.75],["Normal · 200 g",1],["Gros · 300 g",1.5]],1],groups:[
+ GR("f","Fromage","fixed",200,[["raclette",200]],0),
+ GR("p","Pommes de terre","one",250,[["pdt"],["pdt",350,"Pommes de terre (beaucoup)"]],0),
+ GR("c","Charcuterie","multi",40,[["jambon_c",50],["sauc",40],["jambon",50],["lardons",40]],[0,1]),
+ GR("x","Accompagnement","multi",50,[["cornichon",30],["salade",60],["oignon",20]],[0],{s:0})]};
+COMP["Crêpes sucrées"]={mult:["Nombre de crêpes",N4,1],groups:[
+ GR("p","Crêpe","fixed",70,[["crepe",70]],0),
+ GR("g","Garnitures (par crêpe)","multi",15,[["sucre",10],["tartiner",20],["confiture",20],["miel",15],["beurre",7],["chantilly",15],["banane",50],["erable",15]],[0])]};
+COMP["Galettes (crêpes salées)"]={mult:["Nombre de galettes",N4,1],groups:[
+ GR("p","Galette","fixed",80,[["galette_s",80]],0),
+ GR("g","Garnitures (par galette)","multi",35,[["jambon",40],["emmental",30],["oeuf",50],["champi",40],["chevre",30],["saumon_f",40],["epinards",40],["lardons",30],["tomate",30],["creme_f",20]],[0,1,2]),
+ GR("b","Beurre","fixed",5,[["beurre",5]],0)]};
+COMP["Pancakes / gaufres"]={mult:["Nombre",N4,1],groups:[
+ GR("p","Base","one",60,[["pancake",60],["gaufre",75]],0),
+ GR("g","Toppings (par pièce)","multi",15,[["erable"],["tartiner"],["myrtille",40],["banane",40],["chantilly"],["beurre",8],["bcac",12],["miel",12]],[0])]};
+COMP["Bowl de yaourt / skyr"]={groups:[
+ GR("b","Base","one",150,[["yaourt"],["yg0"],["fb0"],["skyr"]],0),
+ GR("t","Toppings","multi",30,[["granola"],["muesli"],["myrtille",60],["banane",60],["miel",10],["noix",15],["amandes",15],["chia",8]],[0,2])]};
+COMP["Bol de céréales"]={mult:["Taille",M3,1],groups:[
+ GR("c","Céréales","one",40,[["cf",30],["cchoco",40],["muesli",50],["granola",50],["flocons",40]],0),
+ GR("l","Lait","one",200,["lait_d","lait_e","lait_a","lait_s","lait_am"],0),
+ GR("x","En plus","multi",50,[["banane",60],["myrtille",50],["miel",10]],[],{s:0})]};
+COMP["Glace"]={mult:["Nombre de boules",[["1",1],["2",2],["3",3]],1],groups:[
+ GR("b","Parfum","one",50,[["glace",50,"Crème glacée"],["sorbet",50,"Sorbet"]],0),
+ GR("c","Contenant","one",10,[["cornet",0,"Pot"],["cornet",10,"Cornet"]],0,{s:0}),
+ GR("t","Toppings","multi",20,[["sauce_ch"],["chantilly"],["noix",10],["erable",15]],[],{s:0})]};
+COMP["Sushis / plateau japonais"]={groups:[
+ GR("s","Sushis","qty",0,[["maki_s",25,"Maki saumon"],["maki_t",25,"Maki thon"],["maki_a",25,"Maki avocat"],["cal",30,"California roll"],["nig_s",30,"Nigiri saumon"],["nig_t",30,"Nigiri thon"],["sash",20,"Sashimi saumon"],["tempura",25,"Tempura de crevette"],["gyoza",20,"Gyoza"]],{0:6,4:2}),
+ GR("a","Accompagnements","qty",0,[["miso",200,"Soupe miso (bol)"],["edamame",100,"Edamame (portion)"],["soja",5,"Sauce soja (c. à café)"]],{2:2})]};
+COMP["Apéritif"]={groups:[GR("a","Quantités","qty",0,[["chips",30,"Chips (poignée)"],["cacahuetes",30,"Cacahuètes (poignée)"],["olives",10,"Olives (3 pièces)"],["sauc",30,"Saucisson (6 rondelles)"],["emmental",20,"Fromage en cubes"],["crackers",15,"Crackers (4 pièces)"],["houmous",30,"Houmous (c. à soupe)"],["tzatziki",30,"Tzatziki (c. à soupe)"],["tomate",60,"Tomates cerises (5)"],["carotte",40,"Bâtonnets de légumes"]],{0:1,3:1})]};
+COMP["Box poulet / fast-food"]={groups:[GR("a","Pièces","qty",0,[["poulet_p",20,"Nugget"],["wings",35,"Wing"],["tenders",40,"Tender"],["onionr",15,"Onion ring"],["frites",80,"Petites frites"],["frites",130,"Frites moyennes"],["frites",180,"Grandes frites"],["burger_s",25,"Sauce / dip"],["soda",330,"Soda (canette 33 cl)"]],{0:6,5:1,7:1})]};
+COMP["Boissons alcoolisées"]={groups:[GR("a","Verres","qty",0,[["biere",250,"Bière (demi, 25 cl)"],["biere",500,"Bière (pinte, 50 cl)"],["vin",125,"Vin (verre 12,5 cl)"],["champ",100,"Champagne (flûte)"],["spirit",40,"Spiritueux (dose 4 cl)"],["cocktail",200,"Cocktail (verre 20 cl)"]],{0:1})]};
+COMP["Petit-déjeuner / brunch"]={groups:[GR("a","Ce que tu as pris","qty",0,[["croiss",60,"Croissant"],["pac",65,"Pain au chocolat"],["baguette",30,"Tranche de pain"],["beurre",10,"Beurre (noisette)"],["confiture",20,"Confiture (c. à soupe)"],["tartiner",15,"Pâte à tartiner (c. à soupe)"],["oeuf",55,"Œuf"],["bacon",10,"Tranche de bacon"],["yaourt",125,"Yaourt nature"],["fruit",120,"Fruit frais"],["jus_o",200,"Jus d'orange (verre)"],["cafe",150,"Café (tasse)"],["lait_d",150,"Lait (bol)"],["cchoco",40,"Céréales (bol)"]],{2:2,3:1,4:1,11:1})]};
+COMP["Jus pressé / mélange maison"]={mult:["Taille",[["20 cl",.8],["25 cl",1],["33 cl",1.32],["50 cl",2],["1 litre",4]],1],groups:[
+ GR("j","Jus · mélange à parts égales","multi",250,["j_orange","j_pomme","j_raisin","j_ananas","j_pamplemousse","j_carotte","j_tomate","j_betterave","j_concombre","j_celeri","j_vert","j_gingembre","j_cranberry","j_grenade","j_mangue","j_peche","j_poire","j_abricot","j_fraise","j_pasteque","j_melon","j_kiwi","j_passion","j_coco"],[0],{sh:1}),
+ GR("a","Ajouts","multi",15,[["j_citron",20,"Jus de citron"],["j_citron_vert",20,"Jus de citron vert"],["j_gingembre",15,"Shot de gingembre"],["miel",10],["sirop",15],["eau",50,"Eau / glaçons fondus"],["chia",8],["whey",30,"Whey (shaker)"]],[],{s:0})]};
 $("#tplc").innerHTML=Object.keys(COMP).map(k=>`<button class="chip" data-tpl="${esc(k)}">${esc(k)}</button>`).join("");
 $$("[data-tpl]").forEach(b=>b.onclick=()=>openComp(b.dataset.tpl));
 async function offCode(c){const j=await (await fetch(`https://world.openfoodfacts.org/api/v2/product/${c}.json?fields=${OFFF}`)).json();return j.product?[{...nut(j.product),big:true}].filter(p=>p.k||p.p||p.l||p.c):[]}
@@ -1165,12 +1699,19 @@ async function ai(q,box,tk){
   if(!L){
     if(!S.get("key")){box.innerHTML='<p class="mute">Ajoute ta clé API dans Réglages pour estimer n’importe quel aliment avec l’IA.</p>';return}
     box.innerHTML='<p class="mute">L’IA cherche…</p>';
-    try{const d=await gemini([{text:`Tu es une base de données nutritionnelle (type CIQUAL / USDA). L'utilisateur cherche : « ${q} ». Corrige les fautes, comprends les synonymes, les plats cuisinés, les spécialités de toutes les cuisines et les marques courantes. Donne jusqu'à 8 entrées pertinentes (états ou variantes différents : cru/cuit, version allégée…) avec les valeurs moyennes pour 100 g, et une portion habituelle en grammes. JSON français : {"aliments":[{"nom":"","kcal":0,"proteines_g":0,"lipides_g":0,"glucides_g":0,"fibres_g":0,"portion_g":0,"portion":"ex. 1 pomme moyenne"}]}. Si ce n'est pas un aliment ou une boisson, renvoie une liste vide.`}]);
+    try{const d=await gemini([{text:`Tu es une base de données nutritionnelle (type CIQUAL / USDA). L'utilisateur cherche : « ${q} ». Corrige les fautes, comprends les synonymes, les plats cuisinés, les spécialités de toutes les cuisines et les marques courantes. Donne jusqu'à 8 entrées pertinentes (états ou variantes différents : cru/cuit, version allégée…) avec les valeurs moyennes pour 100 g, et une portion habituelle en grammes. JSON français : {"en":"terme de recherche en anglais","aliments":[{"nom":"","kcal":0,"proteines_g":0,"lipides_g":0,"glucides_g":0,"fibres_g":0,"portion_g":0,"portion":"ex. 1 pomme moyenne"}]}. Si ce n'est pas un aliment ou une boisson, renvoie une liste vide.`}]);
       L=(d.aliments||[]).map(a=>({nom:a.nom,k:+a.kcal||0,p:+a.proteines_g||0,l:+a.lipides_g||0,c:+a.glucides_g||0,f:+a.fibres_g||0,pg:+a.portion_g||0,portion:a.portion||""})).filter(a=>a.nom&&a.k>=0);
-      if(L.length){C[key]=L;S.set("aic",JSON.stringify(C))}
+      if(d.en){const E=ENC();E[key]=d.en;S.set("enc",JSON.stringify(E))}if(L.length){C[key]=L;S.set("aic",JSON.stringify(C))}
     }catch(e){if(tk===ST)box.innerHTML=`<p class="err">${esc(e.message)}</p>`;return}}
   if(tk!==ST)return;
   box.innerHTML=L.length?L.map(foodHTML).join(""):'<p class="mute">L’IA n’a rien trouvé pour cette recherche.</p>';bindFoods(box)}
+async function usda(q,box,tk){
+  const key=S.get("ukey")||"DEMO_KEY";
+  try{const j=await (await fetch(`https://api.nal.usda.gov/fdc/v1/foods/search?query=${encodeURIComponent(q)}&pageSize=20&dataType=Foundation,SR%20Legacy,Survey%20(FNDDS)&api_key=${key}`)).json();
+    const g=(f,nb)=>+((f.foodNutrients||[]).find(x=>String(x.nutrientNumber)===nb)||{}).value||0;
+    const R=(j.foods||[]).map(f=>({nom:f.description,k:g(f,"208"),p:g(f,"203"),l:g(f,"204"),c:g(f,"205"),f:g(f,"291")})).filter(p=>p.k>0).slice(0,12);
+    if(tk!==ST)return;box.innerHTML=R.length?R.map(foodHTML).join(""):'<p class="mute">Aucun résultat dans la base USDA.</p>';bindFoods(box)}
+  catch(e){if(tk===ST)box.innerHTML='<p class="mute">Base USDA injoignable (limite atteinte ou hors ligne).</p>'}}
 const manual=nm=>`<details class="card" id="man"><summary>Introuvable ? Ajouter manuellement</summary><label for="mn">Nom</label><input id="mn" value="${esc(nm)}" placeholder="ex. Tarte de ma grand-mère"><label>Valeurs pour 100 g</label>
   <div class="row"><input id="mk" type="number" inputmode="decimal" placeholder="kcal"><input id="mp" type="number" inputmode="decimal" placeholder="Prot."><input id="ml" type="number" inputmode="decimal" placeholder="Lip."><input id="mg" type="number" inputmode="decimal" placeholder="Gluc."></div>
   <button id="ms" style="margin-top:12px">Enregistrer</button></details>`;
@@ -1184,9 +1725,9 @@ async function search(full){
   if(L.length>PG)$("#lmore").onclick=e=>{$("#loc").insertAdjacentHTML("beforeend",L.slice(PG).map(foodHTML).join(""));bindFoods($("#loc"));e.target.remove()};
   const ext=$("#ext");
   if(!full){ext.innerHTML='<button class="alt" id="more">Chercher aussi par IA et dans les produits du commerce</button>';$("#more").onclick=()=>search(true);return}
-  ext.innerHTML=(code?"":'<h2>Estimation par l’IA</h2><div id="aiBox"></div>')+'<h2>'+(code?"Produit scanné":"Produits du commerce")+'</h2><div id="ofs"><p class="mute">Recherche…</p></div>'+manual(code?"":q);
+  ext.innerHTML=(code?"":'<h2>Estimation par l’IA</h2><div id="aiBox"></div>')+'<h2>'+(code?"Produit scanné":"Produits du commerce")+'</h2><div id="ofs"><p class="mute">Recherche…</p></div>'+(code?"":'<h2>Base USDA (noms en anglais)</h2><div id="usBox"><p class="mute">Recherche…</p></div>')+manual(code?"":q);
   $("#ms").onclick=()=>{const g=id=>+$("#"+id).value||0,nm=$("#mn").value.trim();if(!nm)return;const M=MINE();M.push({nom:nm,k:g("mk"),p:g("mp"),l:g("ml"),c:g("mg"),f:0});S.set("mine",JSON.stringify(M));$("#q").value=nm;search(false)};
-  if(!code)ai(q,$("#aiBox"),tk);
+  if(!code)ai(q,$("#aiBox"),tk).then(()=>usda(ENC()[norm(q)]||q,$("#usBox"),tk));
   try{const R=await (code?offCode(q):offSearch(q));if(tk!==ST)return;const o=$("#ofs");o.innerHTML=R.length?R.map(foodHTML).join(""):'<p class="mute">'+(code?"Code-barres introuvable dans Open Food Facts. Ajoute-le manuellement ci-dessous.":"Aucun produit avec valeurs nutritionnelles.")+'</p>';bindFoods(o)}
   catch(e){if(tk===ST)$("#ofs").innerHTML='<p class="mute">Open Food Facts est injoignable pour le moment.</p>'}
 }
