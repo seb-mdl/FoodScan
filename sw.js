@@ -1,4 +1,4 @@
-const C="assiette-v4",F=["./","index.html","manifest.webmanifest","icon-180.png","icon-192.png"];
+const C="assiette-v5",F=["./","index.html","manifest.webmanifest","icon-180.png","icon-192.png"];
 self.addEventListener("install",e=>{e.waitUntil(caches.open(C).then(c=>c.addAll(F)))});
 self.addEventListener("activate",e=>e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k!==C).map(k=>caches.delete(k)))).then(()=>clients.claim())));
 self.addEventListener("message",e=>{if(e.data==="skip")self.skipWaiting()});
